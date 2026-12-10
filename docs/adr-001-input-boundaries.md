@@ -1,6 +1,6 @@
 # ADR 001. Web input and optional spatial navigation
 
-Accepted for the local 0.1.0 implementation on 2026-12-10. Publication remains subject to the release review in [Reader #106](https://github.com/ost4k/reader/issues/106). [Reader #143](https://github.com/ost4k/reader/issues/143) owns the future platform rollout.
+Accepted for the 0.1.0 implementation on 2026-12-10. See the [release checks](release.md) for publication requirements.
 
 ## Comparison
 

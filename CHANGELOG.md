@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-### 0.1.0 release candidate
+## 0.1.0
 
 - Add typed action and context routing, versioned remapping, and press, release and repeat events.
 - Add browser keyboard, pointer modality and standard-mapped gamepad adapters with explicit lifecycles.

@@ -2,13 +2,13 @@
 
 ## Install
 
-During release review, install the tarball from the project checkout in your application directory.
+Install the library in your application directory.
 
 ```sh
-npm install /path/to/cvit-input-0.1.0.tgz
+npm install @cvit/input
 ```
 
-After the package is published, use `npm install @cvit/input`. It is an ESM package with TypeScript declarations. Use a bundler that resolves package export paths. You can import all three entry points during server-side rendering. Create DOM owners after the relevant elements have mounted.
+The ESM package includes TypeScript declarations. Use a bundler that resolves package export paths. You can import all three entry points during server-side rendering. Create DOM owners after the relevant elements have mounted.
 
 ## Move focus with arrows or a controller
 

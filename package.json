@@ -4,6 +4,18 @@
   "private": true,
   "description": "Normalized input actions and accessible spatial navigation for web apps.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ost4k/cvit-input.git"
+  },
+  "homepage": "https://github.com/ost4k/cvit-input#readme",
+  "bugs": {
+    "url": "https://github.com/ost4k/cvit-input/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "type": "module",
   "sideEffects": false,
   "exports": {

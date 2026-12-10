@@ -35,4 +35,4 @@ Use the [compatibility matrix](compatibility.md) to track automated and physical
 
 ## Release preparation
 
-See the [release checks](release.md) for evidence and publication approval. The local release candidate keeps the private guard in its manifest.
+See the [release checks](release.md) for evidence and publication approval.

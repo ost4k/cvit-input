@@ -7,9 +7,13 @@ Open-source developer tools by Slovocvit. Helping software bloom.
 - [Documentation](docs/index.md)
 - [Try the Input Workbench](docs/workbench.md)
 
-## Install the release candidate
+## Install
 
-Use Node.js 24 with npm for development. Run `npm ci` and `npm pack` in this repository. In a separate app, install the resulting `cvit-input-0.1.0.tgz` with `npm install /path/to/cvit-input-0.1.0.tgz`.
+```sh
+npm install @cvit/input
+```
+
+To test a source build, use Node.js 24 with npm. Run `npm ci` and `npm pack` in this repository, then install the resulting tarball in a separate app.
 
 | Import | Use |
 | --- | --- |
