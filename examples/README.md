@@ -1,6 +1,6 @@
 # Examples
 
-After `npm run build`, run `node tools/serve-demo.mjs` and open the loopback URL it prints. Browse chapters with arrows or a standard-mapped controller. Open the settings dialog and try Escape, B and Tab. Use the notes field to check editing. Simulated dictation displays a preview, supports cancellation and inserts text after confirmation.
+Run `npm run demo` and open the loopback URL it prints. Follow the [workbench guide](../docs/workbench.md) to test physical and virtual controllers, focus, keyboard behavior, remapping and the action inspector.
 
 Run `node examples/mock-adapter.mjs` to see the same action contract in a Node consumer with a mock gamepad adapter.
 

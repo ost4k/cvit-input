@@ -17,10 +17,12 @@ const packResult = JSON.parse(npm('pack', repo, '--json'));
 const [packed] = Array.isArray(packResult) ? packResult : Object.values(packResult);
 assert.equal(packed.id, `${sourceManifest.name}@${sourceManifest.version}`);
 const files = packed.files.map(file => file.path);
-const allowed = /^(?:dist\/(?:core\/|adapters\/)?[\w.-]+\.(?:js|ts|txt)|docs\/(?:api|compatibility)\.md|(?:README|CHANGELOG|CONTRIBUTING|SECURITY|THIRD_PARTY_NOTICES)\.md|LICENSE|package\.json)$/u;
-assert.deepEqual(files.filter(file => !allowed.test(file)), [], 'unexpected tarball contents');
+const publicDocs = ['index', 'quickstart', 'api', 'adapters', 'workbench', 'compatibility', 'troubleshooting']
+  .map(name => `docs/${name}.md`);
+const allowed = /^(?:dist\/(?:core\/|adapters\/)?[\w.-]+\.(?:js|ts|txt)|(?:README|CHANGELOG|CONTRIBUTING|SECURITY|THIRD_PARTY_NOTICES)\.md|LICENSE|package\.json)$/u;
+assert.deepEqual(files.filter(file => !allowed.test(file) && !publicDocs.includes(file)), [], 'unexpected tarball contents');
 for (const name of ['README.md', 'LICENSE', 'dist/STANDARNAV-LICENSE.txt', 'THIRD_PARTY_NOTICES.md',
-  'CHANGELOG.md', 'CONTRIBUTING.md', 'SECURITY.md', 'docs/api.md', 'docs/compatibility.md']) {
+  'CHANGELOG.md', 'CONTRIBUTING.md', 'SECURITY.md', ...publicDocs]) {
   assert.ok(files.includes(name), `missing ${name}`);
 }
 

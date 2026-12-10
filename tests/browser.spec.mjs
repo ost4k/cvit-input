@@ -29,8 +29,12 @@ test('native keyboard activation and Tab remain accessible while scoped arrows m
   const page = await browser.newPage();
   try {
     await page.goto(`${origin}/examples/index.html`);
-    await page.keyboard.press('Tab');
+    await page.getByRole('link', { name: 'Focus test area' }).focus();
+    await page.keyboard.press('Enter');
     assert.match(await page.locator(':focus').ariaSnapshot(), /Current · Chapter 1/u);
+    await page.keyboard.press('Tab');
+    assert.match(await page.locator(':focus').ariaSnapshot(), /Chapter 2/u);
+    await page.keyboard.press('ArrowLeft');
     await page.keyboard.press('ArrowRight');
     assert.match(await page.locator(':focus').ariaSnapshot(), /Chapter 2/u);
     await page.keyboard.press('Enter');
@@ -49,6 +53,56 @@ test('native keyboard activation and Tab remain accessible while scoped arrows m
     await page.keyboard.press('Escape');
     assert.equal(await page.getByRole('dialog').count(), 0);
     assert.match(await page.locator(':focus').ariaSnapshot(), /Reading settings/u);
+  } finally { await page.close(); }
+});
+
+test('the workbench exposes virtual input, modal context, remapping and an exportable trace', async () => {
+  const page = await browser.newPage({ viewport: { width: 1220, height: 950 } });
+  try {
+    await page.goto(`${origin}/examples/index.html`);
+    assert.equal(await page.locator('html').getAttribute('lang'), 'en');
+    await page.getByRole('link', { name: 'Focus test area' }).click();
+    await page.getByRole('button', { name: 'Move right' }).click();
+    assert.match(await page.locator(':focus').ariaSnapshot(), /Chapter 2/u);
+    await page.getByRole('button', { name: 'Activate', exact: true }).click();
+    assert.equal(await page.locator('article h2').textContent(), 'Chapter 2');
+    const direction = page.getByRole('button', { name: 'Move left' });
+    await direction.hover();
+    await page.mouse.down();
+    await page.waitForFunction(() => document.querySelector('#events').textContent.includes('navigate leftrepeat'));
+    await page.mouse.up();
+    assert.match(await page.locator('#events').textContent(), /navigate leftreleaseVirtual gamepad/u);
+    await page.getByRole('button', { name: 'Reading settings' }).click();
+    await page.getByRole('button', { name: 'Simulate B' }).click();
+    assert.equal(await page.getByRole('dialog').count(), 0);
+    assert.match(await page.locator('#events').textContent(), /backpressVirtual gamepadsettings1\.00Consumed/u);
+
+    await page.getByText('Analog scroll test', { exact: true }).click();
+    await page.getByRole('button', { name: 'Scroll down', exact: true }).click();
+    assert.ok(await page.locator('#scroll-sample').evaluate(element => element.scrollTop) > 0);
+    assert.match(await page.locator('#events').textContent(), /scroll downpressVirtual gamepaddefault0\.70Consumed/u);
+
+    await page.getByLabel('Bookmark key').selectOption('k');
+    await page.getByRole('button', { name: 'Apply', exact: true }).click();
+    await page.getByRole('link', { name: 'Focus test area' }).click();
+    await page.keyboard.press('k');
+    assert.equal(await page.getByRole('button', { name: 'Bookmark' }).getAttribute('aria-pressed'), 'true');
+    const downloading = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Download JSON' }).click();
+    const download = await downloading;
+    const trace = JSON.parse(await readFile(await download.path(), 'utf8'));
+    assert.ok(trace.some(event => event.action === 'bookmark' && event.consumed));
+    assert.ok(trace.some(event => event.action === 'scroll' && event.value === 0.7 && event.consumed));
+    assert.ok(trace.some(event => event.source === 'Virtual gamepad' && event.phase === 'release'));
+    assert.ok(trace.every(event => !('control' in event) && !('controllerId' in event)));
+    await page.getByRole('button', { name: 'Clear', exact: true }).click();
+    assert.equal(await page.locator('#empty-events').isVisible(), true);
+    await page.getByRole('button', { name: 'Reset', exact: true }).click();
+    await page.getByRole('link', { name: 'Focus test area' }).click();
+    await page.keyboard.press('k');
+    assert.equal(await page.getByRole('button', { name: 'Bookmark' }).getAttribute('aria-pressed'), 'true');
+    await page.setViewportSize({ width: 375, height: 812 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   } finally { await page.close(); }
 });
 

@@ -2,14 +2,15 @@ import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname } from 'node:path';
 
-const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript' };
+const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.md': 'text/plain; charset=utf-8' };
+const workbenchDoc = /^\/docs\/(?:index|quickstart|api|adapters|workbench|compatibility|troubleshooting)\.md$/u;
 
 export async function serveDemo() {
   const server = createServer(async (request, response) => {
     if (request.method !== 'GET') return response.writeHead(405).end();
     const path = new URL(request.url, 'http://localhost').pathname;
     if (path === '/') return response.writeHead(302, { Location: '/examples/index.html' }).end();
-    if (!/^\/(?:dist|examples)\/(?:[a-z]+\/)*[\w.-]+\.(?:html|css|m?js)$/u.test(path)) return response.writeHead(404).end();
+    if (!workbenchDoc.test(path) && !/^\/(?:dist|examples)\/(?:[a-z]+\/)*[\w.-]+\.(?:html|css|m?js)$/u.test(path)) return response.writeHead(404).end();
     try {
       const contents = await readFile(new URL(`..${path}`, import.meta.url));
       response.writeHead(200, { 'Content-Type': mime[extname(path)], 'X-Content-Type-Options': 'nosniff' }).end(contents);

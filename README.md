@@ -4,6 +4,9 @@ Map keyboard, gamepad and compatible remote input to actions in your web app. Ad
 
 Open-source developer tools by Slovocvit. Helping software bloom.
 
+- [Documentation](docs/index.md)
+- [Try the Input Workbench](docs/workbench.md)
+
 ## Install the release candidate
 
 Use Node.js 24 with npm for development. Run `npm ci` and `npm pack` in this repository. In a separate app, install the resulting `cvit-input-0.1.0.tgz` with `npm install /path/to/cvit-input-0.1.0.tgz`.
@@ -34,6 +37,7 @@ For action routing alone, use `createInput` with your own adapters or `createBro
 
 ```sh
 npm ci
+npm run demo
 npm test
 npm run test:browser
 npm run test:package

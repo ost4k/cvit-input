@@ -22,8 +22,13 @@
   },
   "files": [
     "dist",
+    "docs/index.md",
+    "docs/quickstart.md",
     "docs/api.md",
+    "docs/adapters.md",
+    "docs/workbench.md",
     "docs/compatibility.md",
+    "docs/troubleshooting.md",
     "CHANGELOG.md",
     "CONTRIBUTING.md",
     "SECURITY.md",
@@ -31,6 +36,7 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json && node tools/build-dom.mjs",
+    "demo": "npm run build && node tools/serve-demo.mjs",
     "prepack": "npm run build",
     "test": "npm run build && node --test",
     "test:browser": "npm run build && node --test tests/browser.spec.mjs",

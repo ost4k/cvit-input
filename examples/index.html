@@ -1,29 +1,111 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cvit Input demo</title>
-<link rel="stylesheet" href="./demo.css">
-<main>
-  <h1>Cvit Input</h1>
-  <p>Use Tab as usual, or try the arrow keys or a standard gamepad. Use the gamepad A button to activate and B to close a dialog.</p>
-  <p>Input source <output id="source">unknown</output></p>
-  <section id="view" aria-label="Reading controls"></section>
-  <dialog id="settings" aria-labelledby="settings-title">
-    <h2 id="settings-title">Reading settings</h2>
-    <label><input type="checkbox" id="large"> Large text</label>
-    <form method="dialog"><button autofocus>Done</button></form>
-  </dialog>
-  <section aria-labelledby="notes-title">
-    <h2 id="notes-title">Notes</h2>
-    <label for="notes">Reading note</label>
-    <textarea id="notes" rows="3"></textarea>
-    <button type="button" id="start">Simulate dictation</button>
-    <button type="button" id="insert" disabled>Insert text</button>
-    <button type="button" id="cancel" disabled>Cancel dictation</button>
-    <p id="preview" role="status"></p>
-  </section>
-  <p id="feedback" role="status"></p>
-</main>
-<script type="module" src="./demo.mjs"></script>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cvit Input | Input Workbench</title>
+  <link rel="stylesheet" href="./demo.css">
+  <script type="module" src="./demo.mjs"></script>
+</head>
+<body>
+  <header class="site">
+    <div class="shell brand"><span class="brand-icon" aria-hidden="true"><i></i></span><strong>Cvit Input</strong>
+      <a href="../docs/quickstart.md">Quick start</a></div>
+  </header>
+  <main class="shell">
+    <header class="intro">
+      <div><h1>Input Workbench</h1><p>Test how input becomes an action, where focus moves, and what the browser handles natively.</p></div>
+      <a class="button primary" href="#view" id="focus-test">Focus test area</a>
+    </header>
+    <div class="workspace">
+      <aside class="panel controls" data-snav-ignore aria-labelledby="controls-title">
+        <div class="panel-head"><h2 id="controls-title">Input controls</h2></div>
+        <div class="controls-body">
+          <dl class="device-state">
+            <div><dt>Input source</dt><dd><output id="source">unknown</output></dd></div>
+            <div><dt>Gamepads</dt><dd><output id="devices">Checking browser</output></dd></div>
+          </dl>
+          <details class="shortcuts">
+            <summary>Keyboard and gamepad controls</summary>
+            <p class="hint">Arrows or D-pad move focus. Tab and Enter stay native. Gamepad A activates, B closes the dialog, and LB/RB switch chapters.</p>
+          </details>
+          <section class="section-rule" aria-labelledby="virtual-title">
+            <h3 id="virtual-title">Virtual gamepad</h3>
+            <p class="hint">Send directional actions to the test area. Hold a direction to see repeats.</p>
+            <div class="controller" aria-label="Virtual gamepad controls">
+              <div class="dpad" role="group" aria-label="Direction pad">
+                <button class="up" type="button" data-pad="pad:direction:up" aria-label="Move up">↑</button>
+                <button class="left" type="button" data-pad="pad:direction:left" aria-label="Move left">←</button>
+                <span class="dpad-center" aria-hidden="true"></span>
+                <button class="right" type="button" data-pad="pad:direction:right" aria-label="Move right">→</button>
+                <button class="down" type="button" data-pad="pad:direction:down" aria-label="Move down">↓</button>
+              </div>
+              <div class="face" role="group" aria-label="Face buttons">
+                <button type="button" data-pad="pad:a" aria-label="Activate"><kbd>A</kbd> Activate</button>
+                <button type="button" data-pad="pad:b" aria-label="Go back"><kbd>B</kbd> Back</button>
+              </div>
+            </div>
+            <div class="button-row shoulder"><button type="button" data-pad="pad:lb">Previous</button><button type="button" data-pad="pad:rb">Next</button></div>
+          </section>
+          <section class="section-rule" aria-labelledby="mapping-title">
+            <h3 id="mapping-title">Remap an action</h3>
+            <p class="hint">Add a key for Bookmark. Try it while a chapter control has focus.</p>
+            <label class="field" for="bookmark-key">Bookmark key</label>
+            <div class="mapping-row"><select id="bookmark-key"><option value="b">B</option><option value="k">K</option><option value="m">M</option></select>
+              <button type="button" id="apply-mapping">Apply</button><button type="button" id="reset-mapping">Reset</button></div>
+            <p class="status-line" id="mapping-status" role="status">Default bindings active.</p>
+            <details><summary>Mapping JSON</summary><pre id="mapping-json"></pre><button id="download-mapping" type="button">Download mapping</button></details>
+          </section>
+          <section class="section-rule" id="haptics-panel" hidden aria-labelledby="haptics-title">
+            <h3 id="haptics-title">Optional haptics</h3>
+            <button id="toggle-haptics" type="button">Enable haptics</button>
+            <p id="feedback" class="hint" role="status"></p>
+          </section>
+        </div>
+      </aside>
+      <div class="work-area">
+        <section class="panel scenario" id="test-area" aria-labelledby="test-title">
+          <div class="panel-head"><h2 id="test-title">Test area</h2><span class="focus-status">Focus <span id="focus-state">Outside test area</span></span></div>
+          <section id="view" aria-label="Reading controls"></section>
+          <details class="scroll-test">
+            <summary>Analog scroll test</summary>
+            <p class="hint">Adjust the virtual right stick and send a scroll action. Use the physical right stick while the sample has focus.</p>
+            <div class="scroll-sample" id="scroll-sample" tabindex="0" role="region" aria-label="Scrollable chapter sample">
+              <p>The trail follows a ridge above the river. Early in the morning, the lower fields are still covered in mist.</p>
+              <p>At the bend, a stone shelter marks the old road. A narrow set of steps leads from the shelter to the water.</p>
+              <p>Across the river, the village wakes slowly. A baker opens the shutters as the first ferry leaves the dock.</p>
+              <p>The trail ends at a low bridge, where the river is shallow enough to see the stones beneath the surface.</p>
+            </div>
+            <div class="button-row" data-snav-ignore><label class="analog" for="magnitude">Magnitude <output id="magnitude-value">0.70</output></label>
+              <input id="magnitude" type="range" min="0.05" max="1" step="0.05" value="0.7">
+              <button type="button" data-pad="pad:right:up">Scroll up</button><button type="button" data-pad="pad:right:down">Scroll down</button></div>
+          </details>
+          <section class="notes" aria-labelledby="notes-title">
+            <div class="notes-head"><div><h3 id="notes-title">Native text editing</h3><p class="hint">Try typing, arrow keys, or an input method. Dictation uses a sample transcript.</p></div></div>
+            <label class="field" for="notes">Reading note</label>
+            <textarea id="notes" rows="2" placeholder="Type a note to test the browser’s editor"></textarea>
+            <div class="button-row"><button type="button" id="start">Simulate dictation</button>
+              <button type="button" id="insert" disabled>Insert text</button><button type="button" id="cancel" disabled>Cancel dictation</button></div>
+            <p id="preview" class="preview" role="status"></p>
+          </section>
+        </section>
+        <section class="panel monitor" data-snav-ignore aria-labelledby="monitor-title">
+          <div class="panel-head"><div><h2 id="monitor-title">Action inspector</h2><p class="hint">Mapped actions only. Typed text stays out of the trace.</p></div>
+            <div class="button-row"><button id="clear-events" type="button" disabled>Clear</button><button id="download-events" type="button" disabled>Download JSON</button></div></div>
+          <div class="trace"><p id="empty-events">Move focus with an arrow key or the virtual gamepad to start a trace.</p>
+            <div id="events-frame" class="table-frame" hidden tabindex="0" role="region" aria-label="Recent mapped actions">
+              <table><thead><tr><th scope="col">Action</th><th scope="col">Phase</th><th scope="col">Source</th><th scope="col">Context</th><th scope="col">Value</th><th scope="col">Result</th></tr></thead><tbody id="events"></tbody></table>
+            </div></div>
+        </section>
+      </div>
+    </div>
+    <dialog id="settings" aria-labelledby="settings-title">
+      <h2 id="settings-title">Reading settings</h2><p class="hint">This dialog owns focus until it closes.</p>
+      <label class="check"><input type="checkbox" id="large"> Large text</label>
+      <form method="dialog" class="button-row"><button class="primary" autofocus>Done</button>
+        <button type="button" data-pad="pad:b" data-snav-ignore>Simulate B</button></form>
+    </dialog>
+    <footer class="site-foot"><span>Built with Cvit</span><a href="../docs/workbench.md">Workbench guide</a></footer>
+  </main>
+</body>
 </html>
