@@ -1,0 +1,12 @@
+body { margin: 0; background: #f7f6f2; color: #252525; font: 1rem/1.6 system-ui, sans-serif; }
+main { margin: auto; padding: 2rem 1.25rem; max-width: 46rem; }
+section { margin-block: 1.5rem; }
+button, textarea { font: inherit; }
+button { margin: .25rem; padding: .3rem .7rem; }
+textarea { box-sizing: border-box; display: block; width: 100%; }
+:focus-visible { outline: .2rem solid #174b91; outline-offset: .18rem; }
+.shelf { display: flex; overflow: auto; max-width: 25rem; }
+.shelf button { min-width: 10rem; }
+dialog { border: 1px solid #656565; border-radius: .4rem; }
+dialog::backdrop { background: #0006; }
+.large article { font-size: 1.25em; }

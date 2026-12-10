@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cvit Input demo</title>
+<link rel="stylesheet" href="./demo.css">
+<main>
+  <h1>Cvit Input</h1>
+  <p>Use Tab as usual, or try the arrow keys or a standard gamepad. Use the gamepad A button to activate and B to close a dialog.</p>
+  <p>Input source <output id="source">unknown</output></p>
+  <section id="view" aria-label="Reading controls"></section>
+  <dialog id="settings" aria-labelledby="settings-title">
+    <h2 id="settings-title">Reading settings</h2>
+    <label><input type="checkbox" id="large"> Large text</label>
+    <form method="dialog"><button autofocus>Done</button></form>
+  </dialog>
+  <section aria-labelledby="notes-title">
+    <h2 id="notes-title">Notes</h2>
+    <label for="notes">Reading note</label>
+    <textarea id="notes" rows="3"></textarea>
+    <button type="button" id="start">Simulate dictation</button>
+    <button type="button" id="insert" disabled>Insert text</button>
+    <button type="button" id="cancel" disabled>Cancel dictation</button>
+    <p id="preview" role="status"></p>
+  </section>
+  <p id="feedback" role="status"></p>
+</main>
+<script type="module" src="./demo.mjs"></script>
+</html>

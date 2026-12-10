@@ -2,4 +2,10 @@
 
 ## Unreleased
 
-- Initialize the @cvit/input TypeScript package, local packaging checks and MIT license.
+### 0.1.0 release candidate
+
+- Add typed action and context routing, versioned remapping, and press, release and repeat events.
+- Add browser keyboard, pointer modality and standard-mapped gamepad adapters with explicit lifecycles.
+- Add optional DOM navigation with spatial focus, modal scope, scrolling and focus restoration.
+- Add a standalone reading-controls demo with mock dictation and an optional Haptics bridge.
+- Verify the three package entry points independently through browser and tarball consumer checks.

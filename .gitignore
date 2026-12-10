@@ -1,5 +1,6 @@
 /.local/
 /dist/
 /node_modules/
+/examples/optional/
 *.log
 *.log.*

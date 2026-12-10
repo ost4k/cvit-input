@@ -18,4 +18,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+        env:
+          CVIT_TEST_USE_BUNDLED: '1'
+      - run: npm run test:package
       - run: npm pack --dry-run
