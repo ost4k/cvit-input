@@ -1,7 +1,6 @@
 {
   "name": "@cvit/input",
   "version": "0.1.0",
-  "private": true,
   "description": "Normalized input actions and accessible spatial navigation for web apps.",
   "license": "MIT",
   "repository": {
