@@ -19,6 +19,8 @@ const navigation = createDomNavigation({ root: testArea });
 const view = document.querySelector('#view');
 const sourceIndicator = document.querySelector('#source');
 const note = document.querySelector('#notes');
+const magnitude = document.querySelector('#magnitude');
+const scrollSample = document.querySelector('#scroll-sample');
 const preview = document.querySelector('#preview');
 const startDictation = document.querySelector('#start');
 const insert = document.querySelector('#insert');
@@ -91,7 +93,8 @@ function downloadJson(filename, value) {
 }
 
 function navigate(event) {
-  const within = testArea.contains(document.activeElement) || dialog.contains(document.activeElement);
+  const target = document.activeElement;
+  const within = testArea.contains(target) || dialog.contains(target);
   let consumed = false;
   pendingFeedback = playFeedback?.(event);
   try {
@@ -107,7 +110,19 @@ function navigate(event) {
         return true;
       }
     }
-    consumed = navigation.handle(event);
+    if (event.phase !== 'release' && event.action === 'navigate' && target === magnitude &&
+        (event.source.kind === 'gamepad' || event.source.kind === 'remote') &&
+        (event.direction === 'left' || event.direction === 'right')) {
+      if (event.direction === 'left') magnitude.stepDown();
+      else magnitude.stepUp();
+      magnitude.dispatchEvent(new Event('input', { bubbles: true }));
+      consumed = true;
+    } else if (event.phase !== 'release' && event.action === 'scroll' && event.source === virtualSource) {
+      // Route the virtual stick to the excerpt and leave its controls ready for the next action.
+      scrollSample.focus({ preventScroll: true });
+      try { consumed = navigation.handle(event); }
+      finally { target.focus({ preventScroll: true }); }
+    } else consumed = navigation.handle(event);
     return consumed;
   } finally {
     pendingFeedback = undefined;
@@ -138,10 +153,9 @@ function focusScenario() {
 function startVirtual(control, repeat) {
   stopVirtual();
   const analog = control.startsWith('pad:right:');
-  if (analog) document.querySelector('#scroll-sample').focus({ preventScroll: true });
   focusScenario();
   const send = phase => input.emit({ source: virtualSource, control, phase, time: performance.now(),
-    value: phase === 'release' ? 0 : analog ? document.querySelector('#magnitude').valueAsNumber : 1 });
+    value: phase === 'release' ? 0 : analog ? magnitude.valueAsNumber : 1 });
   const current = { send, delay: undefined, interval: undefined };
   heldVirtual = current;
   send('press');
@@ -168,6 +182,7 @@ for (const button of app.querySelectorAll('[data-pad]')) {
     event.preventDefault();
     event.stopPropagation();
     button.setPointerCapture(event.pointerId);
+    if (button.dataset.pad.startsWith('pad:right:')) button.focus({ preventScroll: true });
     startVirtual(button.dataset.pad, true);
   }, { signal });
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) button.addEventListener(type, stopVirtual, { signal });
@@ -182,7 +197,7 @@ document.querySelector('#focus-test').addEventListener('click', event => {
   event.preventDefault();
   view.querySelector('[aria-current]')?.focus();
 }, { signal });
-document.querySelector('#magnitude').addEventListener('input', event => {
+magnitude.addEventListener('input', event => {
   document.querySelector('#magnitude-value').value = event.target.valueAsNumber.toFixed(2);
 }, { signal });
 document.addEventListener('focusin', updateFocus, { signal });
@@ -247,8 +262,9 @@ function cancelSpeech() {
 startDictation.addEventListener('click', () => {
   const session = { start: note.selectionStart, end: note.selectionEnd, original: note.value };
   speech = session;
-  startDictation.disabled = true;
   cancel.disabled = false;
+  cancel.focus({ preventScroll: true });
+  startDictation.disabled = true;
   preview.textContent = 'Mock preview: A small note…';
   session.timer = setTimeout(() => {
     if (speech !== session) return;
@@ -257,7 +273,12 @@ startDictation.addEventListener('click', () => {
     insert.disabled = false;
   }, 350);
 }, { signal });
-cancel.addEventListener('click', cancelSpeech, { signal });
+cancel.addEventListener('click', () => {
+  if (!speech) return;
+  cancelSpeech();
+  preview.textContent = 'Dictation canceled.';
+  startDictation.focus({ preventScroll: true });
+}, { signal });
 insert.addEventListener('click', () => {
   if (!speech?.final) return;
   const { start, end, original, final } = speech;

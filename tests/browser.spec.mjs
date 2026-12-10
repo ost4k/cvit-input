@@ -218,6 +218,66 @@ test('mock dictation cancels and confirms explicitly, without microphone or exte
   } finally { await page.close(); }
 });
 
+test('dictation gives Cancel focus while recording and restores Start after cancellation', async () => {
+  const page = await browser.newPage();
+  try {
+    await page.goto(`${origin}/examples/index.html`);
+    const start = page.getByRole('button', { name: 'Simulate dictation' });
+    const cancel = page.getByRole('button', { name: 'Cancel dictation' });
+    const note = page.getByRole('textbox', { name: 'Reading note' });
+    await note.fill('Keep my note');
+    await start.focus();
+    await page.keyboard.press('Enter');
+    assert.equal(await cancel.evaluate(node => node === document.activeElement), true);
+    await page.keyboard.press('Enter');
+    assert.equal(await page.locator('#preview').textContent(), 'Dictation canceled.');
+    assert.equal(await start.evaluate(node => node === document.activeElement), true);
+
+    const activate = page.getByRole('button', { name: 'Activate', exact: true });
+    await activate.click();
+    await page.getByText(/Mock result/u).waitFor();
+    assert.equal(await cancel.evaluate(node => node === document.activeElement), true);
+    await activate.click();
+    assert.equal(await page.locator('#preview').textContent(), 'Dictation canceled.');
+    assert.equal(await start.evaluate(node => node === document.activeElement), true);
+    assert.equal(await note.inputValue(), 'Keep my note');
+    assert.equal(await page.getByRole('button', { name: 'Insert text' }).isDisabled(), true);
+  } finally { await page.close(); }
+});
+
+test('directional input reaches the analog slider and both scroll buttons without losing focus', async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  try {
+    await page.goto(`${origin}/examples/index.html`);
+    await page.getByText('Analog scroll test', { exact: true }).click();
+    const sample = page.locator('#scroll-sample');
+    const magnitude = page.getByRole('slider');
+    const scrollUp = page.getByRole('button', { name: 'Scroll up', exact: true });
+    const scrollDown = page.getByRole('button', { name: 'Scroll down', exact: true });
+    const down = page.getByRole('button', { name: 'Move down', exact: true });
+    await sample.focus();
+    await down.click();
+    assert.equal(await magnitude.evaluate(node => node === document.activeElement), true);
+    await page.keyboard.press('ArrowRight');
+    await page.getByRole('button', { name: 'Move right', exact: true }).click();
+    assert.equal(await magnitude.inputValue(), '0.8');
+    await down.click();
+    assert.equal(await scrollUp.evaluate(node => node === document.activeElement), true);
+    await down.click();
+    assert.equal(await scrollDown.evaluate(node => node === document.activeElement), true);
+
+    const activate = page.getByRole('button', { name: 'Activate', exact: true });
+    await activate.click();
+    const position = await sample.evaluate(node => node.scrollTop);
+    assert.ok(position > 0);
+    assert.equal(await scrollDown.evaluate(node => node === document.activeElement), true);
+    await page.getByRole('button', { name: 'Move up', exact: true }).click();
+    await page.keyboard.press('Enter');
+    assert.ok(await sample.evaluate(node => node.scrollTop) < position);
+    assert.equal(await scrollUp.evaluate(node => node === document.activeElement), true);
+  } finally { await page.close(); }
+});
+
 test('browser gamepad actions move scoped focus, activate once and keep a hidden or inert target out', async () => {
   const page = await browser.newPage();
   try {
